@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium 3D Tic Tac Toe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+        /* Premium Dark Wooden Theme */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2e1a10;
+            background-image: radial-gradient(circle at center, #4e2e1d, #2e1a10, #120a05);
+            color: #fff8e1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #ffcc80;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Container styling */
+        .container {
+            background: linear-gradient(145deg, #5d3a27, #3e2214);
+            border-radius: 15px;
+            padding: 30px;
+            border: 6px solid #241209;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 20px 40px rgba(0,0,0,0.9);
+            text-align: center;
+            position: relative;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(to bottom, #8d5d42, #5a3824);
+            border: 2px solid #241209;
+            color: #ffe0b2;
+            padding: 12px 25px;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #a36e50, #6e462f);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.8);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        /* Hidden Sections */
+        #difficultyMenu, #boardContainer, #resetBtn {
+            display: none;
+        }
+
+        /* 3D Board */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            grid-template-rows: repeat(3, 110px);
+            gap: 12px;
+            margin-top: 20px;
+            background: #361f12;
+            padding: 15px;
+            border-radius: 12px;
+            transform: perspective(800px) rotateX(25deg);
+            box-shadow: 0 25px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.9);
+            border: 4px solid #1c0e06;
+        }
+
+        /* Individual Cells */
+        .cell {
+            background: linear-gradient(145deg, #7a4f36, #52311e);
+            border: 2px solid #2e1a10;
+            border-radius: 10px;
+            font-size: 70px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: inset 5px 5px 10px rgba(0,0,0,0.5), inset -3px -3px 8px rgba(255,255,255,0.05), 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .cell:hover {
+            background: linear-gradient(145deg, #8d5d42, #653c24);
+        }
+
+        /* X and O Styles */
+        .cell.x {
+            color: #ffd54f; /* Gold */
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 0 0 15px rgba(255, 213, 79, 0.4);
+        }
+
+        .cell.o {
+            color: #ffab91; /* Coral/Peach */
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 0 0 15px rgba(255, 171, 145, 0.4);
+        }
+
+        /* Status */
+        #status {
+            margin-top: 15px;
+            font-size: 22px;
+            font-weight: bold;
+            height: 30px;
+            color: #ffcc80;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Congratulation Modal */
+        #winModal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #5d3a27, #3e2214);
+            padding: 40px;
+            border-radius: 15px;
+            border: 4px solid #ffcc80;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 204, 128, 0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            font-size: 40px;
+            color: #ffd54f;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 5px #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .modal-content h2 .material-symbols-outlined {
+            font-size: 50px;
+        }
+
+        .modal-content p {
+            font-size: 24px;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>
+            <span class="material-symbols-outlined" style="font-size: 35px;">grid_4x4</span>
+            Tic Tac Toe
+        </h1>
+        
+        <div id="mainMenu">
+            <button class="btn" onclick="selectMode('PvP')">
+                <span class="material-symbols-outlined">person</span> Play vs Player
+            </button>
+            <button class="btn" onclick="showDifficultyMenu()">
+                <span class="material-symbols-outlined">smart_toy</span> Play vs Robot
+            </button>
+        </div>
+
+        <div id="difficultyMenu">
+            <h3 style="margin-top:0; color: #ffcc80;">Select Difficulty:</h3>
+            <button class="btn" onclick="selectMode('PvBot', 'Easy')">
+                <span class="material-symbols-outlined">sentiment_satisfied</span> Easy
+            </button>
+            <button class="btn" onclick="selectMode('PvBot', 'Medium')">
+                <span class="material-symbols-outlined">sentiment_neutral</span> Medium
+            </button>
+            <button class="btn" onclick="selectMode('PvBot', 'Hard')">
+                <span class="material-symbols-outlined">local_fire_department</span> Hard
+            </button>
+            <br>
+            <button class="btn" style="background: #4a2b1c; margin-top: 15px;" onclick="backToMainMenu()">
+                <span class="material-symbols-outlined">arrow_back</span> Back
+            </button>
+        </div>
+
+        <div id="boardContainer">
+            <div id="status">Player X's Turn</div>
+            <div class="board" id="board">
+                <div class="cell" onclick="makeMove(0)"></div>
+                <div class="cell" onclick="makeMove(1)"></div>
+                <div class="cell" onclick="makeMove(2)"></div>
+                <div class="cell" onclick="makeMove(3)"></div>
+                <div class="cell" onclick="makeMove(4)"></div>
+                <div class="cell" onclick="makeMove(5)"></div>
+                <div class="cell" onclick="makeMove(6)"></div>
+                <div class="cell" onclick="makeMove(7)"></div>
+                <div class="cell" onclick="makeMove(8)"></div>
+            </div>
+            <button id="resetBtn" class="btn" onclick="backToMainMenu()" style="margin-top: 30px;">
+                <span class="material-symbols-outlined">home</span> Quit Game
+            </button>
+        </div>
+    </div>
+
+    <div id="winModal">
+        <div class="modal-content">
+            <h2 id="winTitle">
+                <span id="winIcon" class="material-symbols-outlined">emoji_events</span>
+                <span id="winTitleText">Congratulations!</span>
+            </h2>
+            <p id="winMessage">Player X Wins!</p>
+            <button class="btn" onclick="closeModalAndRestart()">
+                <span class="material-symbols-outlined">replay</span> Play Again
+            </button>
+            <button class="btn" onclick="closeModalAndMenu()">
+                <span class="material-symbols-outlined">menu</span> Main Menu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Custom Synthesized SFX ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playTone(freq, type, time, duration, vol) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + time);
+            
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime + time);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + time + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + time);
+            osc.stop(audioCtx.currentTime + time + duration);
+        }
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t = audioCtx.currentTime;
+
+            if (type === 'click') {
+                // Sharp crisp wood tap
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, t);
+                osc.frequency.exponentialRampToValueAtTime(50, t + 0.05); // Fast pitch drop
+                gain.gain.setValueAtTime(0.8, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05); // Fast fade out
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.05);
+
+            } else if (type === 'win') {
+                // 8-bit style bright fanfare (Arpeggio)
+                playTone(523.25, 'square', 0, 0.1, 0.1);   // C5
+                playTone(659.25, 'square', 0.1, 0.1, 0.1); // E5
+                playTone(783.99, 'square', 0.2, 0.1, 0.1); // G5
+                playTone(1046.50, 'square', 0.3, 0.4, 0.1); // C6
+
+            } else if (type === 'lose') {
+                // Deep sliding sad sound
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(250, t);
+                osc.frequency.exponentialRampToValueAtTime(50, t + 0.6); // Slow pitch drop
+                gain.gain.setValueAtTime(0.3, t);
+                gain.gain.linearRampToValueAtTime(0, t + 0.6); // Fade out
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.6);
+
+            } else if (type === 'draw') {
+                // Two precise short beeps
+                playTone(350, 'sine', 0, 0.1, 0.3);
+                playTone(350, 'sine', 0.15, 0.1, 0.3);
+            }
+        }
+
+        // --- Game Logic ---
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "X";
+        let isGameActive = false;
+        let gameMode = ""; 
+        let botDifficulty = ""; 
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        const winModal = document.getElementById('winModal');
+
+        function showDifficultyMenu() {
+            playSound('click');
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('difficultyMenu').style.display = 'block';
+        }
+
+        function backToMainMenu() {
+            playSound('click');
+            document.getElementById('boardContainer').style.display = 'none';
+            document.getElementById('difficultyMenu').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('resetBtn').style.display = 'none';
+            isGameActive = false;
+        }
+
+        function selectMode(mode, diff = "") {
+            playSound('click');
+            gameMode = mode;
+            botDifficulty = diff;
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('difficultyMenu').style.display = 'none';
+            document.getElementById('boardContainer').style.display = 'block';
+            document.getElementById('resetBtn').style.display = 'inline-block';
+            startGame();
+        }
+
+        function startGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            isGameActive = true;
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('x', 'o');
+            });
+            updateStatus();
+        }
+
+        function updateStatus() {
+            if (gameMode === 'PvBot' && currentPlayer === 'O') {
+                statusText.innerHTML = `<span class="material-symbols-outlined">smart_toy</span> Robot is thinking...`;
+            } else {
+                statusText.innerHTML = `<span class="material-symbols-outlined">person</span> Player ${currentPlayer}'s Turn`;
+            }
+        }
+
+        function makeMove(index) {
+            if (board[index] !== "" || !isGameActive) return;
+
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            placeMark(index, currentPlayer);
+
+            if (!checkResult()) {
+                if (gameMode === 'PvBot' && isGameActive) {
+                    isGameActive = false;
+                    updateStatus();
+                    setTimeout(robotMove, 600); 
+                }
+            }
+        }
+
+        function placeMark(index, player) {
+            playSound('click');
+            board[index] = player;
+            cells[index].innerText = player;
+            cells[index].classList.add(player.toLowerCase());
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            if (isGameActive) updateStatus();
+        }
+
+        // --- Robot Logic ---
+        function robotMove() {
+            if (!isGameActive && checkWin(board, "X")) return; 
+            isGameActive = true; 
+
+            let move = -1;
+
+            if (botDifficulty === 'Easy') {
+                move = getRandomMove();
+            } else if (botDifficulty === 'Medium') {
+                if (Math.random() > 0.5) move = getBestMove(board, "O");
+                else move = getRandomMove();
+            } else if (botDifficulty === 'Hard') {
+                move = getBestMove(board, "O"); 
+            }
+
+            if (move !== -1) {
+                placeMark(move, "O");
+                checkResult();
+            }
+        }
+
+        function getRandomMove() {
+            let empty = board.map((val, idx) => val === "" ? idx : null).filter(val => val !== null);
+            return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        // --- Minimax Algorithm ---
+        function getBestMove(newBoard, player) {
+            let bestScore = -Infinity;
+            let move = -1;
+            for (let i = 0; i < 9; i++) {
+                if (newBoard[i] === "") {
+                    newBoard[i] = player;
+                    let score = minimax(newBoard, 0, false);
+                    newBoard[i] = "";
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            return move;
+        }
+
+        let scores = { "X": -10, "O": 10, "tie": 0 };
+
+        function minimax(newBoard, depth, isMaximizing) {
+            if (checkWin(newBoard, "O")) return scores["O"] - depth;
+            if (checkWin(newBoard, "X")) return scores["X"] + depth;
+            if (!newBoard.includes("")) return scores["tie"];
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (newBoard[i] === "") {
+                        newBoard[i] = "O";
+                        let score = minimax(newBoard, depth + 1, false);
+                        newBoard[i] = "";
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (newBoard[i] === "") {
+                        newBoard[i] = "X";
+                        let score = minimax(newBoard, depth + 1, true);
+                        newBoard[i] = "";
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWin(boardState, player) {
+            return winConditions.some(cond => 
+                boardState[cond[0]] === player && 
+                boardState[cond[1]] === player && 
+                boardState[cond[2]] === player
+            );
+        }
+
+        // --- Result Handling ---
+        function checkResult() {
+            if (checkWin(board, "X")) { endGame("X"); return true; }
+            if (checkWin(board, "O")) { endGame("O"); return true; }
+            if (!board.includes("")) { endGame("Draw"); return true; }
+            return false;
+        }
+
+        function endGame(result) {
+            isGameActive = false;
+            let titleText = document.getElementById('winTitleText');
+            let icon = document.getElementById('winIcon');
+            let msg = document.getElementById('winMessage');
+            let titleContainer = document.getElementById('winTitle');
+
+            if (result === "Draw") {
+                playSound('draw');
+                titleText.innerText = "Game Over";
+                icon.innerText = "handshake";
+                titleContainer.style.color = "#ffab91";
+                msg.innerText = "It's a Draw!";
+            } else {
+                if (result === "O" && gameMode === "PvBot") {
+                    playSound('lose');
+                    titleText.innerText = "Game Over";
+                    icon.innerText = "smart_toy";
+                    titleContainer.style.color = "#ef5350";
+                    msg.innerText = `Robot (${botDifficulty}) Wins!`;
+                } else {
+                    playSound('win');
+                    titleText.innerText = "Congratulations!";
+                    icon.innerText = "emoji_events";
+                    titleContainer.style.color = "#ffd54f";
+                    msg.innerText = `Player ${result} Wins!`;
+                }
+            }
+            
+            setTimeout(() => {
+                winModal.style.display = 'flex';
+            }, 500);
+        }
+
+        function closeModalAndRestart() {
+            playSound('click');
+            winModal.style.display = 'none';
+            startGame();
+        }
+
+        function closeModalAndMenu() {
+            playSound('click');
+            winModal.style.display = 'none';
+            backToMainMenu();
+        }
+    </script>
+</body>
+</html>
